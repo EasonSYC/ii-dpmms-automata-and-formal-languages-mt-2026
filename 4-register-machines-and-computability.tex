@@ -623,7 +623,7 @@ We can also encode register machines as integers (here injective but not surject
 
 \begin{definition}[Encoding Register Machines]
     \label{def:encoding-register-machines}%
-    IF a register machine program \(P\) has \(n\) instructions, then for the \(i\)-th instruction, let \(t_i = 2^j 5^k\) if the instruction is \(\sPlus{S_i}{j}{k}\), then \(t_i = 2^j 3 5^k 7^l\), and if the instruction is \(\sMinus{S_i}{j}{k}{l}\).
+    If a register machine program \(P\) has \(n\) instructions, then for the \(i\)-th instruction, let \(t_i = 2^j 5^k\) if the instruction is \(\sPlus{S_i}{j}{k}\), and \(t_i = 2^j 3 5^k 7^l\), if the instruction is \(\sMinus{S_i}{j}{k}{l}\).
 
     Now encode \(\pqty{t_1, \ldots, t_n}\) as \(m = 2^n 3^{t_1} 5^{t_2} \cdots p_n^{t_n}\).
     
