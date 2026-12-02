@@ -790,7 +790,7 @@ We could possibly even alternate between registers machines (vary \(n\) too). Th
 In \autoref{thm:characterisation-recursively-enumerable-sets}, we know recursively enumerable sets are precisely those which is the image of some partial recursive function. Can we make it a total recursive function? Well, this is clearly impossible if \(E = \emptyset\). But otherwise, it is completely possible!
 
 \begin{theorem}[Non-Empty Recursively Enumerable Sets are Images of Total Recursive Functions]
-    If \(E \neq \empty\), then \(E\) is recursively enumerable if and only if \(E\) is the image of some total recursive function \(\functiondomain{f}{\NN}{\NN}\).
+    If \(E \neq \emptyset\), then \(E\) is recursively enumerable if and only if \(E\) is the image of some total recursive function \(\functiondomain{f}{\NN}{\NN}\).
 \end{theorem}
 
 \begin{proof}
@@ -817,7 +817,8 @@ By \autoref{thm:characterisation-recursively-enumerable-sets} (b), each program 
 \]
 if \(n\) codes a program, and \(W_n = \emptyset\) otherwise. We say \(W_n\) is the \term{\(n\)-th recursively enumerable set} (although it is not unique).
 
-\begin{theorem}
+\begin{theorem}[Characterisation of Recursive Sets by Recursively Enumerable and Complements]
+    \label{thm:characterisation-recursive-sets-by-recursively-enumerable-and-complements}%
     For any \(E \subseteq \NN\), \(E\) is recursive if and only if both \(E\) and \(\NN \setminus E\) are recursively enumerable.
 \end{theorem}
 
@@ -826,3 +827,257 @@ if \(n\) codes a program, and \(W_n = \emptyset\) otherwise. We say \(W_n\) is t
 
     \(\impliedby\). Let \(E\) and \(\NN \setminus E\) be recursively enumerable, then \(\varphi_E\) and \(\varphi_{\NN \setminus E}\) are partial recursive. We can perform zig-zag operation for computing \(\varphi_E\) and \(\varphi_{\NN \setminus E}\) together on input \(n\). Exactly one will halt, where upon output \(1\) if it is \(\varphi_E\) and output \(0\) if it is \(\varphi_{\NN \setminus E}\). So \(\characteristic_E\) is recursive.
 \end{proof}
+
+We now look at closure properties of recursively enumerable sets.
+
+\begin{theorem}[Closure Properties of Recursively Enumerable Sets]
+    \begin{enumerate}
+        \item If \(I \subseteq \NN\) is recursive enumerable, then the union
+        \[
+            \bigcup_{n \in I} W_n       
+        \]
+        is also recursively enumerable.
+
+        \item If \(J \subseteq \NN\) is finite (but not in general for \(J\) recursively enumerable), then 
+        \[
+            \bigcap_{n \in J} W_n
+        \]
+        is recursively enumerable.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \begin{enumerate}
+        \item We want to process that, given \(x \in \NN\), this halts if \(x \in \bigcup_{n \in I} W_n\) and not if \(x \notin \bigcup_{n \in I} W_n\). This can be achieved by a big zig-zag process: we start outputting elements \(n\) of \(I\), and if we test if \(n\) codes a program \(P_n\). We move on if not, but if \(n\) does, we start to run \(P_n\) on input \(x\). One of these halts if and only if \(x \in W_n\) for some \(n \in I\), in which case halt the whole process. But this runs forever if \(x \notin W_n\) for all \(n \in I\).
+        \item We first check if all elements of \(J\) code a program, and if not, then the intersection is empty. The, we run these \(\leq \abs{J}\) programs in parallel, each with input \(x\). If/when all of these halt, then note that this halts if and only if \(x \in \bigcap_{n \in J} W_n\). Otherwise, the program runs forever.
+    \end{enumerate}
+\end{proof}
+
+\subsection{Universality and Undecidability}
+
+A \term{universal program} can simulate any machine on any input.
+
+\begin{theorem}[Existence of Universal Programs]
+    \label{thm:existence-universal-programs}%
+    There exists a single partial recursive function \(\pfunctiondomain{u}{\NN^3}{\NN}\), such that \(u\pqty{n, k, m} = r\) if \(n\) codes a program, and \(m\) codes the \(k\)-tuple \(\pqty{\pqty{m}_0, \ldots, \pqty{m}_{k - 1}}\), and \(r = f_{n, k} \pqty{\pqty{m}_0, \ldots, \pqty{m}_{k - 1}}\) if defined. Otherwise, \(u\pqty{n, k, m} \nothalt\) does not halt.
+\end{theorem}
+
+\begin{proof}
+    On input, we check if \(n\) codes a program, and if not, we go into a loop. If it does, we decode \(m\) into the \(k\)-tuple \(\pqty{\pqty{m}_0, \ldots, \pqty{m}_{k - 1}}\). Then we run the program \(P_n\) on input \(\pqty{\pqty{m}_0, \ldots, \pqty{m}_{k - 1}}\). If it halts, we output the answer, and otherwise we keep running.
+\end{proof}
+
+We note that there are subsets of \(\NN\) which are recursively enumerable but not recursive. Define the \term{halting sets}
+\[
+    \HH = \set{\pqty{n, m}}{n \text{ codes a program and } f_{n, 1}\pqty{m} \halt} \subseteq \NN^2
+\]
+and
+\[
+    \KK = \set{n}{n \text{ codes a program and } f_{n, 1}\pqty{n} \halt} \subseteq \NN
+\]
+
+\begin{theorem}[Undecidability of the Halting Problem]
+    \label{thm:undecidability-halting-problem}%
+    The sets \(\HH\) and \(\KK\) are recursively enumerable but not recursive.
+\end{theorem}
+
+\begin{proof}
+    To show that  \(\KK, \NN\) are recursively enumerable, given \(n \in \NN\), we check if it codes a program \(P_n\) (and if not, we go into a loop). If so, we start the computation of \(f_{n, 1} \pqty{m}\) or \(f_{n, 1} \pqty{n}\). This halts if and only if \(\pqty{n, m} \in \HH\), or \(n \in \KK\), respectively.
+
+    But note \(\NN \setminus \KK\) is not recursively enumerable. If so, then there is a partial recursive set with label \(N\), such that
+    \[
+        \NN \setminus \KK = W_N = \set{x \in \NN}{f_{N, 1}\pqty{x} \halt}.
+    \]
+
+    Note that \(N \in \KK\) if and only if \(f_{N, 1}\pqty{N} \halt\), if and only if \(N \in W_N\), if and only if \(N \in \NN \setminus \KK\), which is a contradiction.
+
+    So \(\KK\) is not recursive, i.e., \(\characteristic_{\KK}\) is not total recursive. Now suppose that \(\HH\) is recursive, then \(\characteristic_{\HH}\) is total recursive. We note \(\characteristic_{\KK}\pqty{n} = \characteristic_{\HH}\pqty{n, n}\) is total recursive, by \autoref{thm:partial-computable-closure-properties} (c) using composition, which is a contradiction. So \(\HH\) is not recursive.
+\end{proof}
+
+\subsection{Reductions}
+
+\begin{definition}
+    Given \(A, B \subseteq \NN\), a \term{many-one reduction} of \(A\) to \(B\) is a total recursive function \(\functiondomain{f}{\NN}{\NN}\) such that for all \(n \in \NN\), we have
+    \[
+        n \in A \iff f\pqty{n} \in B.
+    \]
+
+    Equivalently, \(A = f\inverse\pqty{B}\). If such a function exists, we say that \(A\) is \term{many-one reducible} to \(B\), and write \(A \mleq B\).
+\end{definition}
+
+Note \(A \mleq B\) if and only if \(\NN \setminus A \mleq \NN \setminus B\), by taking \(f\) to be the same function.
+
+\begin{lemma}[Reduction Preserves Recursively Enumerable and Recursive Sets]
+    \label{lem:reduction-preserves-recursively-enumerable-and-recursive}%
+    Suppose \(A \mleq B\). Then
+    \begin{enumerate}[label=(\alph*)]
+        \item If \(B\) is recursively enumerable, then \(A\) is recursively enumerable.
+        \item If \(B\) is recursive, then \(A\) is recursive.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \begin{enumerate}[label=(\alph*)]
+        \item If \(B\) is recursively enumerable, by \autoref{thm:characterisation-recursively-enumerable-sets} (b), we have a partial recursive function \(g\) with domain \(B\). So for reduction, use \(g \circ f\) which would have domain \(f\inverse \pqty{B} = A\), which is partial recursive, since \(f\) is total recursive and \(g\) is partial recursive. So \(A\) is recursively enumerable.
+        \item By (a), \(A\) is recursively enumerable, and taking complements, \(\NN \setminus B\) is recursively enumerable, so \(\NN \setminus A\) is recursively enumerable. Thus \(A\) is recursive by \autoref{thm:characterisation-recursive-sets-by-recursively-enumerable-and-complements}.
+    \end{enumerate}
+\end{proof}
+
+Suppose we have some partial recursive function on \(\pqty{m + k}\) variables, so there exists \(n\) with \(h = f_{n, m + k}\). Fix the first \(m\) inputs as \(a_1, \ldots, a_m\). then the function
+\[
+    g\pqty{x_1, \ldots, x_k} = h\pqty{a_1, \ldots, a_m, x_1, \ldots, x_k}
+\]
+is partial recursive by composition. So there exists a label \(N\) such that \(g = f_{N, k}\). We show that \(N\) depends in a nice way on \(a_1, \ldots, a_m\).
+
+\begin{theorem}[Kleene's \(s\)-\(m\)-\(n\) Theorem]
+    \label{thm:kleene-s-m-n-theorem}%
+    For all \(m, k > 0\), a partial function \(\pfunctiondomain{h}{\NN^{m + k}}{\NN}\) is partial recursive, if and only if there exists a total recursive function \(\functiondomain{\tau}{\NN^{m}}{\NN}\), such that for all \(a_1, \ldots, a_m, x_1, \ldots, x_k \in \NN\), we have
+    \[
+        h\pqty{a_1, \ldots, a_m, x_1, \ldots, x_k} = f_{\tau\pqty{a_1, \ldots, a_m}, k}\pqty{x_1, \ldots, x_k}.
+    \]
+\end{theorem}
+
+\begin{proof}
+    Given input for \(h\), we first compute \(\tau\) which does halt with output \(M\), say. Then we run the program \(P_M\) (or loop if such a program does not exist) on input \(\pqty{x_1, \ldots, x_k}\). This halts if and only if \(h\pqty{a_1, \ldots, a_m, x_1, \ldots, x_k}\) halts, and the output is the same, so \(h\) is partial recursive.
+
+    Conversely, given some \(\pqty{a_1, \ldots, a_m} \in \NN^m\) and a partial recursive function \(h\), we have a program \(P\) which computes \(h\) on \(\pqty{m + k}\) variables.
+
+    To describe a program \(Q_{\pqty{a_1, \ldots, a_m}}\) which computes \(g\pqty{x_1, \ldots, x_k} = h\pqty{a_1, \ldots, a_m, x_1, \ldots, x_k}\), we take the instruction for \(P\), but first transfer contents of \(R_1, \ldots, R_k\) to \(R_{m + 1}, \ldots, R_{m + k}\), and then load constants \(R_1 = a_1, \ldots, R_m = a_m\). Then we run the program \(P\). This gives instructions for the program \(Q_{\pqty{a_1, \ldots, a_m}}\), which is a finite sequence of instructions, and hence a code for this program. So given any \(\pqty{a_1, \ldots, a_m} \in \NN^m\), we have described a process to obtain a code \(\tau\pqty{a_1, \ldots, a_m}\) for \(Q_{\pqty{a_1, \ldots, a_m}}\). This therefore shows \(\tau\) is total recursive.
+\end{proof}
+
+We often use a mini-version of this for \(m = 1\) and \(k = 1\): a partial function \(\pfunctiondomain{h}{\NN^2}{\NN}\) is partial recursive if and only if there exists a total recursive function \(\functiondomain{\tau}{\NN}{\NN}\), such that \(h\pqty{a, b} = f_{\tau\pqty{a}, 1}\pqty{b}\) for all \(a, b \in \NN\) as partial functions.
+
+\begin{theorem}[Many-One Reductions, Recursive Enumerability and the Halting Set]
+    \label{thm:many-one-reductions-recursive-enumerability-and-the-halting-set}%
+    A set \(X \subseteq \NN\) is recursively enumerable, if and if \(X \mleq \KK\).
+\end{theorem}
+
+\begin{proof}
+    If \(X \mleq \KK\), then \(X\) is recursively enumerable by \autoref{lem:reduction-preserves-recursively-enumerable-and-recursive} (a) and by \autoref{thm:undecidability-halting-problem}.
+
+    If \(X\) is recursively enumerable, define \(\pfunctiondomain{h}{\NN^2}{\NN}\) as \(h \pqty{x, n} = 1\) if \(x \in X\), and undefined if \(x \notin X\). Then \(h\) is partial recursive by projection and composition. Thus, by \autoref{thm:kleene-s-m-n-theorem}, there exists a total recursive function \(\functiondomain{\tau}{\NN}{\NN}\) such that \(h\pqty{x, n} = f_{\tau\pqty{x}, 1}\pqty{n}\). Then \(x \in X\), if and only if \(h\pqty{x, \tau\pqty{x}} \halt\), if and only if \(f_{\tau\pqty{x}, 1}\pqty{\tau\pqty{x}} \halt\), if and only if \(\tau\pqty{x} \in \KK\). So \(X \mleq \KK\) by the total recursive function \(\tau\).
+\end{proof}
+
+This gives a ``fixed point'' theorem.
+
+\begin{theorem}[The Recursion Theorem]
+    \label{thm:recursion-theorem}%
+    For each total recursive function \(\functiondomain{g}{\NN}{\NN}\), there is some \(n_0 \in \NN\), with
+    \[
+        f_{g\pqty{n_0}, 1} = f_{n_0, 1}.
+    \]
+    as partial functions.
+\end{theorem}
+
+\begin{proof}
+    For the universal program \(u\) in \autoref{thm:existence-universal-programs}, define \(\pfunctiondomain{h}{\NN^2}{\NN}\) as
+    \[
+        h\pqty{x, y} = u\pqty{g\pqty{u\pqty{x, 1, 2^x}}, 1, 2^y}.
+    \]
+
+    Note \(2^x\) is coded for the \(1\)-tuple \(x\) in \autoref{thm:existence-universal-programs} and is used as the input for the program. Then by \autoref{thm:kleene-s-m-n-theorem}, there exists a total recursive function \(\functiondomain{\tau}{\NN}{\NN}\) such that \(\tau = f_{m, 1}\) for some \(m \in \NN\), with
+    \[
+        h\pqty{x, y} = f_{\tau\pqty{x}, 1}\pqty{y} = f_{f_{m, 1}\pqty{x}, 1}\pqty{y}
+    \]
+    for all \(x, y \in \NN\). Now take \(n_0 = f_{m, 1}\pqty{m}\). Then we verify that for any \(y\) with \(f_{n_0, 1} \pqty{y} \halt\), we have
+    \begin{align*}
+        f_{n_0, 1} \pqty{y} &= h\pqty{m, y} \\
+        &= u\pqty{g\pqty{u\pqty{m, 1, 2^m}}, 1, 2^y} \\
+        &= u\pqty{g\pqty{f_{m, 1}\pqty{m}}, 1, 2^y} && \text{by \autoref{thm:existence-universal-programs}}\\
+        &= u\pqty{g\pqty{n_0}, 1, 2^y} \\
+        &= f_{g\pqty{n_0}, 1}\pqty{y}. && \text{by \autoref{thm:existence-universal-programs}}
+    \end{align*}
+
+    So \(f_{g\pqty{n_0}, 1} = f_{n_0, 1}\) as partial functions.
+\end{proof}
+
+\subsection{Index Sets and Rice's Theorem}
+
+We consider properties of recursively enumerable sets.
+
+\begin{definition}[Properties of Recursively Enumerable Sets]
+    Let \(\mathcal{S} \subseteq \powerset \pqty{\NN}\) is the collection of all recursively enumerable subsets of \(\NN\). Then a \term{proeperty} of recursively enumerable sets is a function \(\functiondomain{\rho}{\mathcal{S}}{\set{0, 1}}\).
+\end{definition}
+
+For example, being infinite, empty, co-finite, contained in the primes are all properties of recursively enumerable sets. Given a property \(\rho\), we would like a process to tell is if a given recursively enumerable set \(X\) has \(\rho\), i.e., a machine with 1-variable input \(n\) that returns \(1\) if the \(n\) recursively enumerable set \(W_n\) has \(\rho\), and \(0\) if not.
+
+The constant maps \(\rho\pqty{X} = 0\) and \(\rho\pqty{X} = 1\) are \term{trivial properties}, and otherwise, we say \(\rho\) is a \term{non-trivial property} of recursively enumerable sets.
+
+\begin{definition}[Index Sets]
+    An \term{index set} \(I \subseteq \NN\) is that if \(m \in I\) and \(W_m = W_n\), then \(n \in I\).
+\end{definition}
+
+For a property \(\rho\) of recursively enumerable sets, we define the \term{index set} of \(\rho\) as
+\[
+    I_{\rho} = \set{n \in \NN}{\rho\pqty{W_n} = 1}
+\]
+and note that \(I_{\rho}\) is an index set. Moreover, any index set \(I\) is the index set of some property \(\rho\), by defining \(\rho\pqty{W_n} = 1\) if \(n \in I\) and \(0\) otherwise, which is well-defined by the definitive property of an index set.
+
+By convention, the set of indices not coding a program is the empty set,  so \(\rho = 0\) gives \(I_{\rho} = \emptyset\) and \(\rho = 1\) gives \(I_{\rho} = \NN\).
+
+In particular, we have the properties:
+\[
+    \mqty{\Emp \\ \Fin \\ \Inf \\ \Cof \\ \Tot} = \set{m \in \NN}{W_m \text{ is } \mqty{\emptyset \\ \text{finite} \\ \text{infinite} \\ \text{co-finite} \\ \NN}}
+\]
+
+\begin{lemma}[Padding Lemma]
+    If \(I \neq \emptyset\) is an index set, then \(I\) is infinite.
+\end{lemma}
+
+\begin{proof}
+    For \(m \in I\), if \(W_m = \emptyset\), then \(I\) contains infinitely many \(n\) which do not code for a machine. Else, we have a machine \(\mathcal{R}\) with domain \(W_m\).
+
+    Consider a program diagram for \(\mathcal{R}\), and we simply add a disconnected state \(s\) with a self-loop. This changes \(m\) but not \(W_m\), and we can do this arbitrarily many times to get infinitely many \(n\) with \(W_n = W_m\) so \(n \in I\).
+\end{proof}
+
+\begin{theorem}[Rice's theorem]
+    \label{thm:rice-theorem}%
+    If \(I\) is a non-trivial index set (i.e., \(I \neq \emptyset\) and \(I \neq \NN\)), take any \(e \in \NN\) with \(e \in \Emp\) (i.e., \(W_e = \emptyset\)). We have the following.
+
+    \begin{enumerate}[label=(\alph*)]
+        \item If \(e \in I\), then \(\KK \mleq I\).
+        \item If \(e \notin I\), then \(\KK \mleq \NN \setminus I\).
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \begin{enumerate}[label=(\alph*)]
+        \item Since \(I \neq \emptyset\), we have a recursively enumerable \(S\), with \(W_m = S\) and \(m \in I\), with \(S \neq \emptyset\). Define a partial recursive function \(\pfunctiondomain{h}{\NN^2}{\NN}\) as
+        \[
+            h\pqty{n, x} = \begin{cases}
+                1, & \qif n \in \KK \qand x \in S, \\
+                \nothalt, & \quad \text{otherwise}.
+            \end{cases}
+        \]
+        
+        By the \autoref{thm:kleene-s-m-n-theorem}, we get a total recursive function \(\functiondomain{\tau}{\NN}{\NN}\) such that \(h\pqty{n, x} = f_{\tau\pqty{n}, 1}\pqty{x}\). Then, we see
+        \[
+            n \in K \implies f_{\tau\pqty{n}, 1}\pqty{x} = \varphi_{S} \implies W_{\tau\pqty{n}} = S \implies \tau\pqty{n} \in I,
+        \]
+        and
+        \[
+            n \notin K \implies W_{\tau\pqty{n}} = \emptyset \implies \tau\pqty{n} = e \implies \tau\pqty{n} \notin I,
+        \]
+        so \(\tau\) provides a reduction \(K \mleq I\).
+
+        \item Now, \(e \in I \neq \NN\), so we have a recursively enumerable \(S\) with \(W_m = S\) and \(m \notin I\), with \(S \neq \emptyset\). We use the same \(h\) as above, to get \(n \in \KK \iff \tau\pqty{n} \notin I\), so \(\tau\) provides a reduction \(K \mleq \NN \setminus I\).
+    \end{enumerate}
+\end{proof}
+
+\begin{corollary}[Rice's Theorem]
+    \label{cor:rice-theorem}%
+    If \(\rho\) is a non-trivial property of recursively enumerable sets, then \(I_{\rho}\) is not recursive, i.e., no index set is recursive except for \(\emptyset\) and \(\NN\).
+\end{corollary}
+
+\begin{proof}
+    If \(I\) is a non-trivial index set that is recursive, then so is \(\NN \setminus I\). But by \autoref{thm:rice-theorem} (Rice's Theorem), we have \(\KK \mleq I\) or \(\KK \mleq \NN \setminus I\), so by \autoref{lem:reduction-preserves-recursively-enumerable-and-recursive} (b), we have that \(\KK\) is recursive, which is a contradiction by \autoref{thm:undecidability-halting-problem}.
+\end{proof}
+
+\subsection{Hardness and Completeness}
+
+\begin{definition}[Hardness and Completeness]
+    If \(\mathcal{C}\) is a collection of subsets of \(\NN\) (or \(\NN^k\)), then \(A \subseteq \NN\) is \term{\(\mathcal{C}\)-hard} if \(C \mleq A\) for all \(C \in \mathcal{C}\). If \(A \in \mathcal{C}\), then we say \(A\) is \term{\(\mathcal{C}\)-complete}.
+\end{definition}
+
+\begin{example*}
+    \(\KK\) is recursive-enumerable-complete, since \(\KK\) is recursively enumerable by \autoref{thm:undecidability-halting-problem} and by \autoref{thm:many-one-reductions-recursive-enumerability-and-the-halting-set}. However, it is not recursive-complete by \autoref{thm:undecidability-halting-problem}.
+\end{example*}
